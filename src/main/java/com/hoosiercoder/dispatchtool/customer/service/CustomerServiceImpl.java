@@ -5,6 +5,7 @@ import com.hoosiercoder.dispatchtool.customer.dto.CustomerDTO;
 import com.hoosiercoder.dispatchtool.customer.entity.Customer;
 import com.hoosiercoder.dispatchtool.customer.mapper.CustomerMapper;
 import com.hoosiercoder.dispatchtool.customer.repository.CustomerRepository;
+import com.hoosiercoder.dispatchtool.location.entity.Location;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -37,6 +38,24 @@ public class CustomerServiceImpl implements CustomerService {
         String tenantId = TenantContext.getTenantId();
         Customer customer = customerMapper.customerDtoToCustomer(customerDto);
         customer.setTenantId(tenantId);
+
+        if (customer.getAddress() != null) {
+            Location address = customer.getAddress();
+            if (isLocationEmpty(address)) {
+                customer.setAddress(null);
+            } else {
+                address.setTenantId(tenantId);
+            }
+        }
+
+        if (customer.getBillingAddress() != null) {
+            Location billing = customer.getBillingAddress();
+            if (isLocationEmpty(billing)) {
+                customer.setBillingAddress(null);
+            } else {
+                billing.setTenantId(tenantId);
+            }
+        }
         
         Customer savedCustomer = customerRepository.save(customer);
         return customerMapper.customerToCustomerDto(savedCustomer);
@@ -65,12 +84,44 @@ public class CustomerServiceImpl implements CustomerService {
         Customer updatedCustomer = customerMapper.customerDtoToCustomer(customerDto);
         updatedCustomer.setId(existingCustomer.getId()); // preserve ID
         updatedCustomer.setTenantId(tenantId); // preserve Tenant
-        
-        // Note: Ideally you'd copy fields from updatedCustomer to existingCustomer to avoid losing relations not in DTO
-        // For now, assuming DTO has everything needed or full replace is OK
+
+        if (updatedCustomer.getAddress() != null) {
+            Location address = updatedCustomer.getAddress();
+            if (isLocationEmpty(address)) {
+                updatedCustomer.setAddress(null);
+            } else {
+                address.setTenantId(tenantId);
+                if (address.getId() == null && existingCustomer.getAddress() != null) {
+                    address.setId(existingCustomer.getAddress().getId());
+                }
+            }
+        }
+
+        if (updatedCustomer.getBillingAddress() != null) {
+            Location billing = updatedCustomer.getBillingAddress();
+            if (isLocationEmpty(billing)) {
+                updatedCustomer.setBillingAddress(null);
+            } else {
+                billing.setTenantId(tenantId);
+                if (billing.getId() == null && existingCustomer.getBillingAddress() != null) {
+                    billing.setId(existingCustomer.getBillingAddress().getId());
+                }
+            }
+        }
         
         Customer saved = customerRepository.save(updatedCustomer);
         return customerMapper.customerToCustomerDto(saved);
+    }
+
+    private boolean isLocationEmpty(Location location) {
+        if (location == null) {
+            return true;
+        }
+        return (location.getStreetAddress() == null || location.getStreetAddress().isBlank())
+                && (location.getApartmentNumber() == null || location.getApartmentNumber().isBlank())
+                && (location.getCity() == null || location.getCity().isBlank())
+                && (location.getState() == null || location.getState().isBlank())
+                && (location.getZipCode() == null || location.getZipCode().isBlank());
     }
 
     @Override

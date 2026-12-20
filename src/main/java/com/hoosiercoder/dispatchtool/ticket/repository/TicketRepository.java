@@ -20,4 +20,6 @@ public interface TicketRepository  extends JpaRepository<Ticket, String> {
     List<Ticket> findByTenantIdAndCreatedDateBetween(String tenantId, java.time.Instant start, java.time.Instant end);
 
     List<Ticket> findByTenantIdAndStatusAndCreatedDateBetween(String tenantId, TicketStatus status, java.time.Instant start, java.time.Instant end);
+
+    long countByStatusNot(TicketStatus status);
 }

@@ -12,6 +12,12 @@ public class LocationDTO {
 
     private Long id; // Included for updates/responses, usually null for new creations
 
+    private String locationName; // Optional nickname/label (e.g. "Main Shop", "HQ")
+
+    private Long customerId; // Associated customer ID, or null for internal company sites
+
+    private String customerName; // Formatted customer name for display
+
     @NotBlank(message = "Street address is required")
     private String streetAddress;
 
@@ -40,8 +46,30 @@ public class LocationDTO {
         this.zipCode = zipCode;
     }
 
+    public LocationDTO(Long id, String locationName, String streetAddress, String apartmentNumber,
+                       String city, String state, String zipCode, Long customerId, String customerName) {
+        this.id = id;
+        this.locationName = locationName;
+        this.streetAddress = streetAddress;
+        this.apartmentNumber = apartmentNumber;
+        this.city = city;
+        this.state = state;
+        this.zipCode = zipCode;
+        this.customerId = customerId;
+        this.customerName = customerName;
+    }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
+
+    public String getLocationName() { return locationName; }
+    public void setLocationName(String locationName) { this.locationName = locationName; }
+
+    public Long getCustomerId() { return customerId; }
+    public void setCustomerId(Long customerId) { this.customerId = customerId; }
+
+    public String getCustomerName() { return customerName; }
+    public void setCustomerName(String customerName) { this.customerName = customerName; }
 
     public String getStreetAddress() { return streetAddress; }
     public void setStreetAddress(String streetAddress) { this.streetAddress = streetAddress; }

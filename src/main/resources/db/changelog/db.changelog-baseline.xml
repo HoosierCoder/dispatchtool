@@ -138,4 +138,18 @@
             <column name="billing_location_id"/>
         </createIndex>
     </changeSet>
+
+    <changeSet author="HoosierCoder" id="1772244741444-7">
+        <preConditions onFail="CONTINUE">
+            <not><tableExists tableName="ticket_counter"/></not>
+        </preConditions>
+        <createTable tableName="ticket_counter">
+            <column name="tenant_id" type="VARCHAR(50)">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column defaultValueNumeric="0" name="counter" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
 </databaseChangeLog>

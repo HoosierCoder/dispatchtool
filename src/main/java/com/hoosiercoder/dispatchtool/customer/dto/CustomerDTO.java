@@ -14,8 +14,10 @@ public class CustomerDTO {
 
     private String firstName;
 
-    @NotBlank(message = "Last name or Company name is required")
+    @NotBlank(message = "Last name is required")
     private String lastName;
+
+    private String companyName;
 
     @Email(message = "Please provide a valid email address")
     private String email;
@@ -24,6 +26,8 @@ public class CustomerDTO {
 
     // This nests the Location data right inside the Customer response
     private LocationDTO billingAddress;
+
+    private LocationDTO address;
 
     // Optional: Only include this if you want to see a list of tickets
     // when you view a customer's profile
@@ -39,6 +43,9 @@ public class CustomerDTO {
     public String getLastName() { return lastName; }
     public void setLastName(String lastName) { this.lastName = lastName; }
 
+    public String getCompanyName() { return companyName; }
+    public void setCompanyName(String companyName) { this.companyName = companyName; }
+
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
 
@@ -47,4 +54,14 @@ public class CustomerDTO {
 
     public LocationDTO getBillingAddress() { return billingAddress; }
     public void setBillingAddress(LocationDTO billingAddress) { this.billingAddress = billingAddress; }
+
+
+    public LocationDTO getAddress() {
+        return address;
+    }
+
+    public void setAddress(LocationDTO address) {
+        this.address = address;
+    }
+
 }

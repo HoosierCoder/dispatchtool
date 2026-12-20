@@ -1,5 +1,6 @@
 package com.hoosiercoder.dispatchtool.location.controller;
 
+import com.hoosiercoder.dispatchtool.customer.service.CustomerService;
 import com.hoosiercoder.dispatchtool.location.dto.LocationDTO;
 import com.hoosiercoder.dispatchtool.location.service.LocationService;
 import org.springframework.stereotype.Controller;
@@ -21,9 +22,11 @@ import java.util.Optional;
 public class LocationWebController {
 
     private final LocationService locationService;
+    private final CustomerService customerService;
 
-    public LocationWebController(LocationService locationService) {
+    public LocationWebController(LocationService locationService, CustomerService customerService) {
         this.locationService = locationService;
+        this.customerService = customerService;
     }
 
     @GetMapping
@@ -39,6 +42,7 @@ public class LocationWebController {
     @GetMapping("/new")
     public String showCreateLocationForm(@PathVariable String tenantId, Model model) {
         model.addAttribute("location", new LocationDTO());
+        model.addAttribute("customers", customerService.listCustomers());
         model.addAttribute("tenantId", tenantId);
         model.addAttribute("isEdit", false); // Flag for form reuse
         model.addAttribute("pageTitle", "Create Location"); // Set page title for layout
@@ -53,6 +57,7 @@ public class LocationWebController {
                                  Model model, // Added Model to pass tenantId on error
                                  RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
+            model.addAttribute("customers", customerService.listCustomers());
             model.addAttribute("tenantId", tenantId); // Ensure tenantId is available on error
             model.addAttribute("isEdit", false);
             model.addAttribute("pageTitle", "Create Location"); // Set page title for layout
@@ -72,6 +77,7 @@ public class LocationWebController {
             return "redirect:/tenant/" + tenantId + "/locations";
         }
         model.addAttribute("location", location.get());
+        model.addAttribute("customers", customerService.listCustomers());
         model.addAttribute("tenantId", tenantId);
         model.addAttribute("isEdit", true); // Flag for form reuse
         model.addAttribute("pageTitle", "Edit Location"); // Set page title for layout
@@ -86,6 +92,7 @@ public class LocationWebController {
                                  Model model, // Added Model to pass tenantId on error
                                  RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
+            model.addAttribute("customers", customerService.listCustomers());
             model.addAttribute("tenantId", tenantId); // Ensure tenantId is available on error
             model.addAttribute("isEdit", true);
             model.addAttribute("pageTitle", "Edit Location"); // Set page title for layout

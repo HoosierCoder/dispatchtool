@@ -46,9 +46,9 @@
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900" th:text="${ticket.ticketId}"></td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" th:text="${ticket.summary}"></td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" th:text="${ticket.status}"></td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" th:text="${ticket.assignedToUserFirstName + ' ' + ticket.assignedToUserLastName}"></td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" th:text="${ticket.customerFirstName + ' ' + ticket.customerLastName}"></td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" th:text="${ticket.locationName}"></td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" th:text="${ticket.userId != null ? 'User #' + ticket.userId : 'Unassigned'}"></td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" th:text="${ticket.customer != null ? ((ticket.customer.firstName != null and !ticket.customer.firstName.isEmpty() ? ticket.customer.firstName + ' ' : '') + ticket.customer.lastName + (ticket.customer.companyName != null and !ticket.customer.companyName.isEmpty() ? ' (' + ticket.customer.companyName + ')' : '')) : '—'}"></td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" th:text="${ticket.location != null ? (ticket.location.locationName != null and !ticket.location.locationName.isEmpty() ? ticket.location.locationName : ticket.location.streetAddress) : '—'}"></td>
                 <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                     <a th:href="@{|/tenant/${tenantId}/tickets/${ticket.ticketId}/edit|}"
                        class="text-indigo-600 hover:text-indigo-900 mr-4">Edit</a>

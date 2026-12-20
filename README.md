@@ -68,8 +68,8 @@ Instead of relying on developers to remember `WHERE tenant_id = ?` in every quer
     ```
 
 4.  **Access the App**
-    *   **System Admin**: http://localhost:8080/login (User: `rdude`, Pwd: `password`)
-    *   **Tenant Login**: http://localhost:8080/default-tenant/login (User: `lseattle`, Pwd: `password`)
+    *   **System Admin**: http://localhost:8080/login (User: `sysadmin`, Pwd: `password`)
+    *   **Tenant Login**: http://localhost:8080/hoosiercoder/login (User: `sysadmin@hoosiercoder`, Pwd: `password`)
 
 ---
 

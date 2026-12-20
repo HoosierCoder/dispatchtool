@@ -1,6 +1,7 @@
 package com.hoosiercoder.dispatchtool.customer.controller;
 
 import com.hoosiercoder.dispatchtool.customer.dto.CustomerDTO;
+import com.hoosiercoder.dispatchtool.location.dto.LocationDTO;
 import com.hoosiercoder.dispatchtool.customer.service.CustomerService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -38,7 +39,10 @@ public class CustomerWebController {
 
     @GetMapping("/new")
     public String showCreateCustomerForm(@PathVariable String tenantId, Model model) {
-        model.addAttribute("customer", new CustomerDTO());
+        CustomerDTO customerDto = new CustomerDTO();
+        customerDto.setAddress(new LocationDTO());
+        customerDto.setBillingAddress(new LocationDTO());
+        model.addAttribute("customer", customerDto);
         model.addAttribute("tenantId", tenantId);
         model.addAttribute("isEdit", false); // Flag for form reuse
         model.addAttribute("pageTitle", "Create Customer"); // Set page title for layout
@@ -50,8 +54,14 @@ public class CustomerWebController {
     public String createCustomer(@PathVariable String tenantId,
                                  @Valid @ModelAttribute("customer") CustomerDTO customerDto,
                                  BindingResult result,
+                                 @org.springframework.web.bind.annotation.RequestParam(value = "sameAsAddress", defaultValue = "false") boolean sameAsAddress,
                                  Model model, // Added Model to pass tenantId on error
                                  RedirectAttributes redirectAttributes) {
+        if (sameAsAddress && customerDto.getAddress() != null) {
+            copyAddressToBilling(customerDto);
+        }
+        validateLocation(customerDto.getAddress(), "address", result);
+        validateLocation(customerDto.getBillingAddress(), "billingAddress", result);
         if (result.hasErrors()) {
             model.addAttribute("tenantId", tenantId); // Ensure tenantId is available on error
             model.addAttribute("isEdit", false);
@@ -71,7 +81,14 @@ public class CustomerWebController {
             // Handle not found, e.g., redirect to list with an error message
             return "redirect:/tenant/" + tenantId + "/customers";
         }
-        model.addAttribute("customer", customer.get());
+        CustomerDTO customerDTO = customer.get();
+        if (customerDTO.getAddress() == null) {
+            customerDTO.setAddress(new LocationDTO());
+        }
+        if (customerDTO.getBillingAddress() == null) {
+            customerDTO.setBillingAddress(new LocationDTO());
+        }
+        model.addAttribute("customer", customerDTO);
         model.addAttribute("tenantId", tenantId);
         model.addAttribute("isEdit", true); // Flag for form reuse
         model.addAttribute("pageTitle", "Edit Customer"); // Set page title for layout
@@ -83,8 +100,14 @@ public class CustomerWebController {
     public String updateCustomer(@PathVariable String tenantId, @PathVariable Long id,
                                  @Valid @ModelAttribute("customer") CustomerDTO customerDto,
                                  BindingResult result,
+                                 @org.springframework.web.bind.annotation.RequestParam(value = "sameAsAddress", defaultValue = "false") boolean sameAsAddress,
                                  Model model, // Added Model to pass tenantId on error
                                  RedirectAttributes redirectAttributes) {
+        if (sameAsAddress && customerDto.getAddress() != null) {
+            copyAddressToBilling(customerDto);
+        }
+        validateLocation(customerDto.getAddress(), "address", result);
+        validateLocation(customerDto.getBillingAddress(), "billingAddress", result);
         if (result.hasErrors()) {
             model.addAttribute("tenantId", tenantId); // Ensure tenantId is available on error
             model.addAttribute("isEdit", true);
@@ -99,6 +122,59 @@ public class CustomerWebController {
             redirectAttributes.addFlashAttribute("error", "Customer not found or could not be updated.");
         }
         return "redirect:/tenant/" + tenantId + "/customers";
+    }
+
+    private void copyAddressToBilling(CustomerDTO customerDto) {
+        LocationDTO src = customerDto.getAddress();
+        if (src == null) {
+            return;
+        }
+        LocationDTO target = customerDto.getBillingAddress();
+        if (target == null) {
+            target = new LocationDTO();
+            customerDto.setBillingAddress(target);
+        }
+        target.setStreetAddress(src.getStreetAddress());
+        target.setApartmentNumber(src.getApartmentNumber());
+        target.setCity(src.getCity());
+        target.setState(src.getState());
+        target.setZipCode(src.getZipCode());
+    }
+
+    private void validateLocation(LocationDTO addr, String fieldName, BindingResult result) {
+        if (addr == null) {
+            return;
+        }
+        boolean hasAnyField = (addr.getStreetAddress() != null && !addr.getStreetAddress().isBlank())
+                || (addr.getApartmentNumber() != null && !addr.getApartmentNumber().isBlank())
+                || (addr.getCity() != null && !addr.getCity().isBlank())
+                || (addr.getState() != null && !addr.getState().isBlank())
+                || (addr.getZipCode() != null && !addr.getZipCode().isBlank());
+
+        if (!hasAnyField) {
+            return;
+        }
+
+        if (addr.getStreetAddress() == null || addr.getStreetAddress().isBlank()) {
+            result.rejectValue(fieldName + ".streetAddress", "NotBlank", "Street address is required");
+        }
+        if (addr.getCity() == null || addr.getCity().isBlank()) {
+            result.rejectValue(fieldName + ".city", "NotBlank", "City is required");
+        }
+        if (addr.getState() == null || addr.getState().isBlank()) {
+            result.rejectValue(fieldName + ".state", "NotBlank", "State is required");
+        } else {
+            String trimmedState = addr.getState().trim().toUpperCase();
+            addr.setState(trimmedState);
+            if (trimmedState.length() != 2) {
+                result.rejectValue(fieldName + ".state", "Size", "Please use 2-letter state abbreviation");
+            }
+        }
+        if (addr.getZipCode() == null || addr.getZipCode().isBlank()) {
+            result.rejectValue(fieldName + ".zipCode", "NotBlank", "Zip code is required");
+        } else if (!addr.getZipCode().trim().matches("^\\d{5}(-\\d{4})?$")) {
+            result.rejectValue(fieldName + ".zipCode", "Pattern", "Invalid Zip Code format (e.g. 12345 or 12345-6789)");
+        }
     }
 
     @PostMapping("/{id}/delete")
