@@ -71,6 +71,98 @@ public class CustomerWebControllerTest {
     }
 
     @Test
+    void whenCreateCustomer_withCompanyName_shouldRedirectToCustomerList() throws Exception {
+        mockMvc.perform(post("/tenant/test-tenant/customers/new")
+                        .with(csrf())
+                        .param("firstName", "Jane")
+                        .param("lastName", "Smith")
+                        .param("companyName", "Acme Corp")
+                        .param("email", "jane@acme.com"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/tenant/test-tenant/customers"))
+                .andExpect(flash().attributeExists("message"));
+    }
+
+    @Test
+    void whenCreateCustomer_withValidBillingAddress_shouldRedirectToCustomerList() throws Exception {
+        mockMvc.perform(post("/tenant/test-tenant/customers/new")
+                        .with(csrf())
+                        .param("firstName", "John")
+                        .param("lastName", "Doe")
+                        .param("email", "john.doe@example.com")
+                        .param("billingAddress.streetAddress", "123 Main St")
+                        .param("billingAddress.apartmentNumber", "Apt 4B")
+                        .param("billingAddress.city", "Indianapolis")
+                        .param("billingAddress.state", "IN")
+                        .param("billingAddress.zipCode", "46204"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/tenant/test-tenant/customers"))
+                .andExpect(flash().attributeExists("message"));
+    }
+
+    @Test
+    void whenCreateCustomer_withServiceAddressAndSameAsAddress_shouldRedirectToCustomerList() throws Exception {
+        mockMvc.perform(post("/tenant/test-tenant/customers/new")
+                        .with(csrf())
+                        .param("firstName", "John")
+                        .param("lastName", "Doe")
+                        .param("email", "john.doe@example.com")
+                        .param("address.streetAddress", "789 Work Site Rd")
+                        .param("address.apartmentNumber", "Suite 100")
+                        .param("address.city", "Fort Wayne")
+                        .param("address.state", "IN")
+                        .param("address.zipCode", "46802")
+                        .param("sameAsAddress", "true"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/tenant/test-tenant/customers"))
+                .andExpect(flash().attributeExists("message"));
+    }
+
+    @Test
+    void whenCreateCustomer_withIncompleteServiceAddress_shouldReRenderForm() throws Exception {
+        mockMvc.perform(post("/tenant/test-tenant/customers/new")
+                        .with(csrf())
+                        .param("firstName", "John")
+                        .param("lastName", "Doe")
+                        .param("email", "john.doe@example.com")
+                        .param("address.streetAddress", "789 Work Site Rd")) // missing city, state, zip
+                .andExpect(status().isOk())
+                .andExpect(view().name("layout/main"))
+                .andExpect(model().attributeHasFieldErrors("customer", "address.city", "address.state", "address.zipCode"))
+                .andExpect(model().attribute("content", "customer/form"));
+    }
+
+    @Test
+    void whenCreateCustomer_withIncompleteBillingAddress_shouldReRenderForm() throws Exception {
+        mockMvc.perform(post("/tenant/test-tenant/customers/new")
+                        .with(csrf())
+                        .param("firstName", "John")
+                        .param("lastName", "Doe")
+                        .param("email", "john.doe@example.com")
+                        .param("billingAddress.streetAddress", "123 Main St")) // missing city, state, zip
+                .andExpect(status().isOk())
+                .andExpect(view().name("layout/main"))
+                .andExpect(model().attributeHasFieldErrors("customer", "billingAddress.city", "billingAddress.state", "billingAddress.zipCode"))
+                .andExpect(model().attribute("content", "customer/form"));
+    }
+
+    @Test
+    void whenCreateCustomer_withInvalidStateAndZip_shouldReRenderForm() throws Exception {
+        mockMvc.perform(post("/tenant/test-tenant/customers/new")
+                        .with(csrf())
+                        .param("firstName", "John")
+                        .param("lastName", "Doe")
+                        .param("billingAddress.streetAddress", "123 Main St")
+                        .param("billingAddress.city", "Indianapolis")
+                        .param("billingAddress.state", "Indiana") // not 2-letter
+                        .param("billingAddress.zipCode", "invalid-zip"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("layout/main"))
+                .andExpect(model().attributeHasFieldErrors("customer", "billingAddress.state", "billingAddress.zipCode"))
+                .andExpect(model().attribute("content", "customer/form"));
+    }
+
+    @Test
     void whenCreateCustomer_withBindingErrors_shouldReRenderForm() throws Exception {
         mockMvc.perform(post("/tenant/test-tenant/customers/new")
                         .with(csrf())

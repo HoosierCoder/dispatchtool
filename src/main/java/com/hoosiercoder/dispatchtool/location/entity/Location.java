@@ -1,5 +1,6 @@
 package com.hoosiercoder.dispatchtool.location.entity;
 
+import com.hoosiercoder.dispatchtool.customer.entity.Customer;
 import com.hoosiercoder.dispatchtool.entity.BaseTenantEntity;
 import jakarta.persistence.*;
 
@@ -13,6 +14,12 @@ public class Location extends BaseTenantEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    private String locationName; // Optional nickname/label (e.g. "Main Shop", "HQ")
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id")
+    private Customer customer; // Associated customer, or null for internal company sites
 
     private String streetAddress;
     private String apartmentNumber; // Optional/Nullable
@@ -68,6 +75,22 @@ public class Location extends BaseTenantEntity {
 
     public void setZipCode(String zipCode) {
         this.zipCode = zipCode;
+    }
+
+    public String getLocationName() {
+        return locationName;
+    }
+
+    public void setLocationName(String locationName) {
+        this.locationName = locationName;
+    }
+
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public void setCustomer(Customer customer) {
+        this.customer = customer;
     }
 
 }

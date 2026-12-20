@@ -18,4 +18,55 @@
         <sqlFile path="scripts/add_missing_tenant_columns.sql" relativeToChangelogFile="true"/>
     </changeSet>
 
+    <changeSet id="14_add_customer_and_name_to_location" author="HoosierCoder" failOnError="true">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="location" columnName="customer_id"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="location">
+            <column name="location_name" type="VARCHAR(100)"/>
+            <column name="customer_id" type="BIGINT"/>
+        </addColumn>
+        <addForeignKeyConstraint baseTableName="location"
+                                 baseColumnNames="customer_id"
+                                 constraintName="fk_location_customer"
+                                 referencedTableName="customer"
+                                 referencedColumnNames="id"
+                                 onDelete="SET NULL"/>
+    </changeSet>
+
+    <changeSet id="15_add_company_name_to_customer" author="HoosierCoder" failOnError="true">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="customer" columnName="company_name"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="customer">
+            <column name="company_name" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="add-location-to-customer" author="developer">
+
+        <!-- 1. Add the location_id column to the customer table -->
+        <addColumn tableName="customer">
+            <column name="location_id" type="BIGINT">
+                <!-- Set nullable="false" only if every existing customer must have a location -->
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+
+        <!-- 2. Add the foreign key constraint enforcing the delete restriction -->
+        <addForeignKeyConstraint
+                baseTableName="customer"
+                baseColumnNames="location_id"
+                referencedTableName="location"
+                referencedColumnNames="id"
+                constraintName="fk_customer_location_id"
+                onDelete="RESTRICT"
+                onUpdate="CASCADE"/>
+
+    </changeSet>
+
 </databaseChangeLog>

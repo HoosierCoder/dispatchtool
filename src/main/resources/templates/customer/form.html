@@ -1,64 +1,339 @@
-<div th:fragment="content">
-    <div class="flex justify-between items-center mb-6">
-        <h1 class="text-3xl font-bold text-gray-800" th:text="${isEdit ? 'Edit Customer' : 'Create New Customer'}"></h1>
-        <a th:href="@{|/tenant/${tenantId}/customers|}"
-           class="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300 ease-in-out">
-            Back to Customer List
-        </a>
+<div th:fragment="content" class="max-w-3xl mx-auto">
+    <!-- Header Section -->
+    <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <a th:href="@{|/tenant/${tenantId}/customers|}" 
+                   class="inline-flex items-center text-sm font-medium text-teal-600 hover:text-teal-700 dark:text-teal-400 dark:hover:text-teal-300 transition">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    Back to Customers
+                </a>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-semibold text-gray-900 dark:text-slate-100 tracking-tight" 
+                th:text="${isEdit ? 'Edit Customer' : 'Create New Customer'}">Create New Customer</h1>
+            <p class="text-sm text-gray-500 dark:text-slate-400 mt-1">
+                Manage contact details and billing address for this account.
+            </p>
+        </div>
     </div>
 
-    <div class="bg-white p-6 rounded-lg shadow-md">
+    <!-- Form Card -->
+    <div class="bg-white dark:bg-slate-800 rounded-xl border border-gray-200/80 dark:border-slate-700/80 shadow-sm overflow-hidden transition-colors duration-200">
         <form th:action="${isEdit ? '/tenant/' + tenantId + '/customers/' + customer.id + '/edit' : '/tenant/' + tenantId + '/customers/new'}"
-              th:object="${customer}" method="post" class="space-y-4">
+              th:object="${customer}" method="post" class="p-6 sm:p-8 space-y-6">
 
             <input type="hidden" th:field="*{id}" th:if="${isEdit}"/>
 
+            <!-- Contact Information Grid -->
             <div>
-                <label for="firstName" class="block text-sm font-medium text-gray-700 dark:text-slate-300">First Name</label>
-                <input type="text" id="firstName" th:field="*{firstName}"
-                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200"
-                       th:classappend="${#fields.hasErrors('firstName') ? 'border-red-500' : ''}">
-                <p th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}" class="mt-1 text-sm text-red-600"></p>
+                <h3 class="text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider mb-4">
+                    Contact Information
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <!-- First Name -->
+                    <div>
+                        <label for="firstName" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                            First Name
+                        </label>
+                        <input type="text" id="firstName" th:field="*{firstName}"
+                               placeholder="e.g. John"
+                               class="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                               th:classappend="${#fields.hasErrors('firstName') ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}">
+                        <p th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}" class="mt-1.5 text-xs text-red-600 dark:text-red-400"></p>
+                    </div>
+
+                    <!-- Last Name -->
+                    <div>
+                        <label for="lastName" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                            Last Name <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="lastName" th:field="*{lastName}"
+                               placeholder="e.g. Smith"
+                               class="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                               th:classappend="${#fields.hasErrors('lastName') ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}">
+                        <p th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}" class="mt-1.5 text-xs text-red-600 dark:text-red-400"></p>
+                    </div>
+
+                    <!-- Company Name -->
+                    <div class="sm:col-span-2">
+                        <label for="companyName" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                            Company Name <span class="text-xs text-gray-400 dark:text-slate-500 font-normal ml-1">Optional</span>
+                        </label>
+                        <input type="text" id="companyName" th:field="*{companyName}"
+                               placeholder="e.g. Acme Corporation"
+                               class="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                               th:classappend="${#fields.hasErrors('companyName') ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}">
+                        <p th:if="${#fields.hasErrors('companyName')}" th:errors="*{companyName}" class="mt-1.5 text-xs text-red-600 dark:text-red-400"></p>
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                            Email Address
+                        </label>
+                        <input type="email" id="email" th:field="*{email}"
+                               placeholder="john@example.com"
+                               class="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                               th:classappend="${#fields.hasErrors('email') ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}">
+                        <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="mt-1.5 text-xs text-red-600 dark:text-red-400"></p>
+                    </div>
+
+                    <!-- Phone -->
+                    <div>
+                        <label for="phoneNumber" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                            Phone Number
+                        </label>
+                        <input type="tel" id="phoneNumber" th:field="*{phoneNumber}"
+                               placeholder="(555) 000-0000"
+                               class="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                               th:classappend="${#fields.hasErrors('phoneNumber') ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}">
+                        <p th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}" class="mt-1.5 text-xs text-red-600 dark:text-red-400"></p>
+                    </div>
+                </div>
             </div>
 
-            <div>
-                <label for="lastName" class="block text-sm font-medium text-gray-700 dark:text-slate-300">Last Name</label>
-                <input type="text" id="lastName" th:field="*{lastName}"
-                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200"
-                       th:classappend="${#fields.hasErrors('lastName') ? 'border-red-500' : ''}">
-                <p th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}" class="mt-1 text-sm text-red-600"></p>
+            <!-- Service Address Information (Where work is done) -->
+            <div class="pt-5 border-t border-gray-100 dark:border-slate-700/60">
+                <input type="hidden" th:field="*{address.id}" th:if="${customer.address != null and customer.address.id != null}"/>
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">
+                            Address
+                        </h3>
+                        <p class="text-xs text-gray-500 dark:text-slate-400 mt-0.5">Service location where work is being performed</p>
+                    </div>
+                    <span class="text-xs text-gray-400 dark:text-slate-500">Optional</span>
+                </div>
+                <div class="space-y-5">
+                    <!-- Street Address -->
+                    <div>
+                        <label for="serviceStreetAddress" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                            Street Address
+                        </label>
+                        <input type="text" id="serviceStreetAddress" th:field="*{address.streetAddress}"
+                               placeholder="e.g. 123 Main Street"
+                               class="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                               th:classappend="${#fields.hasErrors('address.streetAddress') ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}">
+                        <p th:if="${#fields.hasErrors('address.streetAddress')}" th:errors="*{address.streetAddress}" class="mt-1.5 text-xs text-red-600 dark:text-red-400"></p>
+                    </div>
+
+                    <!-- Suite / Unit -->
+                    <div>
+                        <label for="serviceApartmentNumber" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                            Suite / Apt / Unit <span class="text-xs text-gray-400 dark:text-slate-500">(Optional)</span>
+                        </label>
+                        <input type="text" id="serviceApartmentNumber" th:field="*{address.apartmentNumber}"
+                               placeholder="e.g. Suite 200"
+                               class="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition">
+                    </div>
+
+                    <!-- City, State, Zip Row -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                        <!-- City -->
+                        <div class="sm:col-span-1">
+                            <label for="serviceCity" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                                City
+                            </label>
+                            <input type="text" id="serviceCity" th:field="*{address.city}"
+                                   placeholder="Indianapolis"
+                                   class="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                                   th:classappend="${#fields.hasErrors('address.city') ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}">
+                            <p th:if="${#fields.hasErrors('address.city')}" th:errors="*{address.city}" class="mt-1.5 text-xs text-red-600 dark:text-red-400"></p>
+                        </div>
+
+                        <!-- State -->
+                        <div class="sm:col-span-1">
+                            <label for="serviceState" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                                State <span class="text-xs text-gray-400">(2-letter)</span>
+                            </label>
+                            <input type="text" id="serviceState" th:field="*{address.state}"
+                                   maxlength="2"
+                                   placeholder="IN"
+                                   class="w-full uppercase rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                                   th:classappend="${#fields.hasErrors('address.state') ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}">
+                            <p th:if="${#fields.hasErrors('address.state')}" th:errors="*{address.state}" class="mt-1.5 text-xs text-red-600 dark:text-red-400"></p>
+                        </div>
+
+                        <!-- Zip Code -->
+                        <div class="sm:col-span-1">
+                            <label for="serviceZipCode" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                                Zip Code
+                            </label>
+                            <input type="text" id="serviceZipCode" th:field="*{address.zipCode}"
+                                   placeholder="46204"
+                                   class="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                                   th:classappend="${#fields.hasErrors('address.zipCode') ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}">
+                            <p th:if="${#fields.hasErrors('address.zipCode')}" th:errors="*{address.zipCode}" class="mt-1.5 text-xs text-red-600 dark:text-red-400"></p>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div>
-                <label for="email" class="block text-sm font-medium text-gray-700 dark:text-slate-300">Email</label>
-                <input type="email" id="email" th:field="*{email}"
-                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200"
-                       th:classappend="${#fields.hasErrors('email') ? 'border-red-500' : ''}">
-                <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="mt-1 text-sm text-red-600"></p>
+            <!-- Billing Address Information -->
+            <div class="pt-5 border-t border-gray-100 dark:border-slate-700/60">
+                <input type="hidden" th:field="*{billingAddress.id}" th:if="${customer.billingAddress != null and customer.billingAddress.id != null}"/>
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider">
+                            Billing Address
+                        </h3>
+                        <p class="text-xs text-gray-500 dark:text-slate-400 mt-0.5">Invoicing and payment mailing address</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-gray-700 dark:text-slate-300 select-none bg-gray-50 dark:bg-slate-700/50 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-slate-600 hover:bg-gray-100 dark:hover:bg-slate-700 transition">
+                            <input type="checkbox" id="sameAsServiceAddress" name="sameAsAddress" value="true"
+                                   class="rounded border-gray-300 dark:border-slate-600 text-teal-600 focus:ring-teal-500 w-4 h-4 transition">
+                            <span>Same as Address</span>
+                        </label>
+                        <span class="text-xs text-gray-400 dark:text-slate-500">Optional</span>
+                    </div>
+                </div>
+                <div class="space-y-5">
+                    <!-- Street Address -->
+                    <div>
+                        <label for="billingStreetAddress" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                            Street Address
+                        </label>
+                        <input type="text" id="billingStreetAddress" th:field="*{billingAddress.streetAddress}"
+                               placeholder="e.g. 123 Main Street"
+                               class="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                               th:classappend="${#fields.hasErrors('billingAddress.streetAddress') ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}">
+                        <p th:if="${#fields.hasErrors('billingAddress.streetAddress')}" th:errors="*{billingAddress.streetAddress}" class="mt-1.5 text-xs text-red-600 dark:text-red-400"></p>
+                    </div>
+
+                    <!-- Suite / Unit -->
+                    <div>
+                        <label for="billingApartmentNumber" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                            Suite / Apt / Unit <span class="text-xs text-gray-400 dark:text-slate-500">(Optional)</span>
+                        </label>
+                        <input type="text" id="billingApartmentNumber" th:field="*{billingAddress.apartmentNumber}"
+                               placeholder="e.g. Suite 200"
+                               class="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition">
+                    </div>
+
+                    <!-- City, State, Zip Row -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                        <!-- City -->
+                        <div class="sm:col-span-1">
+                            <label for="billingCity" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                                City
+                            </label>
+                            <input type="text" id="billingCity" th:field="*{billingAddress.city}"
+                                   placeholder="Indianapolis"
+                                   class="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                                   th:classappend="${#fields.hasErrors('billingAddress.city') ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}">
+                            <p th:if="${#fields.hasErrors('billingAddress.city')}" th:errors="*{billingAddress.city}" class="mt-1.5 text-xs text-red-600 dark:text-red-400"></p>
+                        </div>
+
+                        <!-- State -->
+                        <div class="sm:col-span-1">
+                            <label for="billingState" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                                State <span class="text-xs text-gray-400">(2-letter)</span>
+                            </label>
+                            <input type="text" id="billingState" th:field="*{billingAddress.state}"
+                                   maxlength="2"
+                                   placeholder="IN"
+                                   class="w-full uppercase rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                                   th:classappend="${#fields.hasErrors('billingAddress.state') ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}">
+                            <p th:if="${#fields.hasErrors('billingAddress.state')}" th:errors="*{billingAddress.state}" class="mt-1.5 text-xs text-red-600 dark:text-red-400"></p>
+                        </div>
+
+                        <!-- Zip Code -->
+                        <div class="sm:col-span-1">
+                            <label for="billingZipCode" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                                Zip Code
+                            </label>
+                            <input type="text" id="billingZipCode" th:field="*{billingAddress.zipCode}"
+                                   placeholder="46204"
+                                   class="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                                   th:classappend="${#fields.hasErrors('billingAddress.zipCode') ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}">
+                            <p th:if="${#fields.hasErrors('billingAddress.zipCode')}" th:errors="*{billingAddress.zipCode}" class="mt-1.5 text-xs text-red-600 dark:text-red-400"></p>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div>
-                <label for="phoneNumber" class="block text-sm font-medium text-gray-700 dark:text-slate-300">Phone</label>
-                <input type="tel" id="phoneNumber" th:field="*{phoneNumber}"
-                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200"
-                       th:classappend="${#fields.hasErrors('phoneNumber') ? 'border-red-500' : ''}">
-                <p th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}" class="mt-1 text-sm text-red-600"></p>
-            </div>
-
-            <div>
-                <label for="streetAddress" class="block text-sm font-medium text-gray-700 dark:text-slate-300">Address</label>
-                <textarea id="streetAddress" th:field="*{billingAddress.streetAddress}" rows="3"
-                          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200"
-                          th:classappend="${#fields.hasErrors('billingAddress.streetAddress') ? 'border-red-500' : ''}"></textarea>
-                <p th:if="${#fields.hasErrors('billingAddress.streetAddress')}" th:errors="*{billingAddress.streetAddress}" class="mt-1 text-sm text-red-600"></p>
-            </div>
-
-            <div class="flex justify-end">
+            <!-- Action Buttons -->
+            <div class="pt-6 border-t border-gray-100 dark:border-slate-700/60 flex items-center justify-end gap-3">
+                <a th:href="@{|/tenant/${tenantId}/customers|}"
+                   class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-slate-300 hover:text-gray-900 dark:hover:text-slate-100 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-lg transition">
+                    Cancel
+                </a>
                 <button type="submit"
-                        class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300 ease-in-out">
-                    <span th:text="${isEdit ? 'Update Customer' : 'Create Customer'}"></span>
+                        class="inline-flex items-center justify-center px-5 py-2 text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 active:bg-teal-800 rounded-lg shadow-sm shadow-teal-600/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 dark:focus:ring-offset-slate-800 transition">
+                    <span th:text="${isEdit ? 'Save Changes' : 'Create Customer'}">Create Customer</span>
                 </button>
             </div>
         </form>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const sameAsCheckbox = document.getElementById('sameAsServiceAddress');
+            const serviceStreet = document.getElementById('serviceStreetAddress');
+            const serviceApt = document.getElementById('serviceApartmentNumber');
+            const serviceCity = document.getElementById('serviceCity');
+            const serviceState = document.getElementById('serviceState');
+            const serviceZip = document.getElementById('serviceZipCode');
+
+            const billingStreet = document.getElementById('billingStreetAddress');
+            const billingApt = document.getElementById('billingApartmentNumber');
+            const billingCity = document.getElementById('billingCity');
+            const billingState = document.getElementById('billingState');
+            const billingZip = document.getElementById('billingZipCode');
+
+            if (!sameAsCheckbox || !serviceStreet || !billingStreet) return;
+
+            function syncAddresses() {
+                if (sameAsCheckbox.checked) {
+                    billingStreet.value = serviceStreet.value;
+                    billingApt.value = serviceApt.value;
+                    billingCity.value = serviceCity.value;
+                    billingState.value = serviceState.value;
+                    billingZip.value = serviceZip.value;
+                }
+            }
+
+            // Check if initial values match on load
+            if (serviceStreet.value &&
+                serviceStreet.value === billingStreet.value &&
+                serviceCity.value === billingCity.value &&
+                serviceState.value === billingState.value &&
+                serviceZip.value === billingZip.value) {
+                sameAsCheckbox.checked = true;
+            }
+
+            sameAsCheckbox.addEventListener('change', function () {
+                if (this.checked) {
+                    syncAddresses();
+                }
+            });
+
+            // Live-sync to billing fields if "Same as Address" is checked while typing in service address
+            [serviceStreet, serviceApt, serviceCity, serviceState, serviceZip].forEach(function (input) {
+                input.addEventListener('input', function () {
+                    if (sameAsCheckbox.checked) {
+                        syncAddresses();
+                    }
+                });
+            });
+
+            // If the user manually edits any billing field, uncheck "Same as Address" if values differ
+            [billingStreet, billingApt, billingCity, billingState, billingZip].forEach(function (input) {
+                input.addEventListener('input', function () {
+                    if (sameAsCheckbox.checked) {
+                        if (billingStreet.value !== serviceStreet.value ||
+                            billingApt.value !== serviceApt.value ||
+                            billingCity.value !== serviceCity.value ||
+                            billingState.value !== serviceState.value ||
+                            billingZip.value !== serviceZip.value) {
+                            sameAsCheckbox.checked = false;
+                        }
+                    }
+                });
+            });
+        });
+    </script>
 </div>

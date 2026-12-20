@@ -1,38 +1,147 @@
-<div th:fragment="content">
-    <div class="flex justify-between items-center mb-6">
-        <h1 class="text-3xl font-bold text-gray-800" th:text="${isEdit ? 'Edit Location' : 'Create New Location'}"></h1>
-        <a th:href="@{|/tenant/${tenantId}/locations|}"
-           class="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300 ease-in-out">
-            Back to Location List
-        </a>
+<div th:fragment="content" class="max-w-3xl mx-auto">
+    <!-- Header Section -->
+    <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <a th:href="@{|/tenant/${tenantId}/locations|}" 
+                   class="inline-flex items-center text-sm font-medium text-teal-600 hover:text-teal-700 dark:text-teal-400 dark:hover:text-teal-300 transition">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    Back to Locations
+                </a>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-semibold text-gray-900 dark:text-slate-100 tracking-tight" 
+                th:text="${isEdit ? 'Edit Location' : 'Create New Location'}">Create New Location</h1>
+            <p class="text-sm text-gray-500 dark:text-slate-400 mt-1">
+                Register a physical job site or service address.
+            </p>
+        </div>
     </div>
 
-    <div class="bg-white p-6 rounded-lg shadow-md">
+    <!-- Form Card -->
+    <div class="bg-white dark:bg-slate-800 rounded-xl border border-gray-200/80 dark:border-slate-700/80 shadow-sm overflow-hidden transition-colors duration-200">
         <form th:action="${isEdit ? '/tenant/' + tenantId + '/locations/' + location.id + '/edit' : '/tenant/' + tenantId + '/locations/new'}"
-              th:object="${location}" method="post" class="space-y-4">
+              th:object="${location}" method="post" class="p-6 sm:p-8 space-y-6">
 
             <input type="hidden" th:field="*{id}" th:if="${isEdit}"/>
 
+            <!-- Customer & Site Association -->
             <div>
-                <label for="name" class="block text-sm font-medium text-gray-700 dark:text-slate-300">Location Name</label>
-                <input type="text" id="name" th:field="*{name}"
-                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200"
-                       th:classappend="${#fields.hasErrors('name') ? 'border-red-500' : ''}">
-                <p th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="mt-1 text-sm text-red-600"></p>
+                <h3 class="text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider mb-4">
+                    Site & Customer Association
+                </h3>
+                <div class="space-y-5">
+                    <!-- Customer Selection -->
+                    <div>
+                        <label for="customerId" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                            Associated Customer
+                        </label>
+                        <select id="customerId" th:field="*{customerId}"
+                                class="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition">
+                            <option value="">-- Internal (Company Location / Shop / Fleet) --</option>
+                            <option th:each="c : ${customers}" 
+                                    th:value="${c.id}" 
+                                    th:text="${(c.firstName != null and !c.firstName.isEmpty() ? c.firstName + ' ' : '') + c.lastName + (c.companyName != null and !c.companyName.isEmpty() ? ' [' + c.companyName + ']' : '') + (c.email != null and !c.email.isEmpty() ? ' (' + c.email + ')' : '')}">
+                                John Doe (john@example.com)
+                            </option>
+                        </select>
+                        <p class="mt-1.5 text-xs text-gray-500 dark:text-slate-400">
+                            Select a customer to associate this site, or leave as Internal for the company's own facilities.
+                        </p>
+                    </div>
+
+                    <!-- Location Name / Nickname -->
+                    <div>
+                        <label for="locationName" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                            Location Name / Label <span class="text-xs text-gray-400 dark:text-slate-500">(Optional)</span>
+                        </label>
+                        <input type="text" id="locationName" th:field="*{locationName}"
+                               placeholder="e.g. Main Shop, South Warehouse, Primary Residence, HQ"
+                               class="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition">
+                    </div>
+                </div>
             </div>
 
-            <div>
-                <label for="address" class="block text-sm font-medium text-gray-700 dark:text-slate-300">Address</label>
-                <textarea id="address" th:field="*{address}" rows="3"
-                          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-200"
-                          th:classappend="${#fields.hasErrors('address') ? 'border-red-500' : ''}"></textarea>
-                <p th:if="${#fields.hasErrors('address')}" th:errors="*{address}" class="mt-1 text-sm text-red-600"></p>
+            <!-- Address Information Grid -->
+            <div class="pt-5 border-t border-gray-100 dark:border-slate-700/60">
+                <h3 class="text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider mb-4">
+                    Address Details
+                </h3>
+                <div class="space-y-5">
+                    <!-- Street Address -->
+                    <div>
+                        <label for="streetAddress" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                            Street Address <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="streetAddress" th:field="*{streetAddress}"
+                               placeholder="e.g. 123 Main Street"
+                               class="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                               th:classappend="${#fields.hasErrors('streetAddress') ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}">
+                        <p th:if="${#fields.hasErrors('streetAddress')}" th:errors="*{streetAddress}" class="mt-1.5 text-xs text-red-600 dark:text-red-400"></p>
+                    </div>
+
+                    <!-- Suite / Unit -->
+                    <div>
+                        <label for="apartmentNumber" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                            Suite / Apt / Unit <span class="text-xs text-gray-400 dark:text-slate-500">(Optional)</span>
+                        </label>
+                        <input type="text" id="apartmentNumber" th:field="*{apartmentNumber}"
+                               placeholder="e.g. Suite 200"
+                               class="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition">
+                    </div>
+
+                    <!-- City, State, Zip Row -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                        <!-- City -->
+                        <div class="sm:col-span-1">
+                            <label for="city" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                                City <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" id="city" th:field="*{city}"
+                                   placeholder="Indianapolis"
+                                   class="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                                   th:classappend="${#fields.hasErrors('city') ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}">
+                            <p th:if="${#fields.hasErrors('city')}" th:errors="*{city}" class="mt-1.5 text-xs text-red-600 dark:text-red-400"></p>
+                        </div>
+
+                        <!-- State -->
+                        <div class="sm:col-span-1">
+                            <label for="state" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                                State <span class="text-red-500">*</span> <span class="text-xs text-gray-400">(2-letter)</span>
+                            </label>
+                            <input type="text" id="state" th:field="*{state}"
+                                   maxlength="2"
+                                   placeholder="IN"
+                                   class="w-full uppercase rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                                   th:classappend="${#fields.hasErrors('state') ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}">
+                            <p th:if="${#fields.hasErrors('state')}" th:errors="*{state}" class="mt-1.5 text-xs text-red-600 dark:text-red-400"></p>
+                        </div>
+
+                        <!-- Zip Code -->
+                        <div class="sm:col-span-1">
+                            <label for="zipCode" class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+                                Zip Code <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" id="zipCode" th:field="*{zipCode}"
+                                   placeholder="46204"
+                                   class="w-full rounded-lg border border-gray-300 dark:border-slate-600 bg-gray-50/50 dark:bg-slate-700/50 px-3.5 py-2 text-sm text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition"
+                                   th:classappend="${#fields.hasErrors('zipCode') ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}">
+                            <p th:if="${#fields.hasErrors('zipCode')}" th:errors="*{zipCode}" class="mt-1.5 text-xs text-red-600 dark:text-red-400"></p>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div class="flex justify-end">
+            <!-- Action Buttons -->
+            <div class="pt-6 border-t border-gray-100 dark:border-slate-700/60 flex items-center justify-end gap-3">
+                <a th:href="@{|/tenant/${tenantId}/locations|}"
+                   class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-slate-300 hover:text-gray-900 dark:hover:text-slate-100 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-lg transition">
+                    Cancel
+                </a>
                 <button type="submit"
-                        class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300 ease-in-out">
-                    <span th:text="${isEdit ? 'Update Location' : 'Create Location'}"></span>
+                        class="inline-flex items-center justify-center px-5 py-2 text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 active:bg-teal-800 rounded-lg shadow-sm shadow-teal-600/20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 dark:focus:ring-offset-slate-800 transition">
+                    <span th:text="${isEdit ? 'Save Changes' : 'Create Location'}">Create Location</span>
                 </button>
             </div>
         </form>

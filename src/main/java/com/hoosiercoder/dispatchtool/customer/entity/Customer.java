@@ -20,12 +20,17 @@ public class Customer extends BaseTenantEntity {
 
     private String firstName;
     private String lastName;
+    private String companyName;
     private String email;
     private String phoneNumber;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @OneToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "billing_location_id")
     private Location billingAddress;
+
+    @OneToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinColumn(name = "location_id")
+    private Location address;
 
     @OneToMany(mappedBy = "customer")
     private List<Ticket> tickets;
@@ -54,6 +59,14 @@ public class Customer extends BaseTenantEntity {
 
     public void setLastName(String lastName) {
         this.lastName = lastName;
+    }
+
+    public String getCompanyName() {
+        return companyName;
+    }
+
+    public void setCompanyName(String companyName) {
+        this.companyName = companyName;
     }
 
     public String getEmail() {
@@ -88,4 +101,11 @@ public class Customer extends BaseTenantEntity {
         this.tickets = tickets;
     }
 
+    public Location getAddress() {
+        return address;
+    }
+
+    public void setAddress(Location address) {
+        this.address = address;
+    }
 }

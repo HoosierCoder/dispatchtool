@@ -5,10 +5,19 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class TicketWorkflowTest {
+
+    @Test
+    @DisplayName("Verify BCrypt password hash matches 'password'")
+    public void verifyBCryptPassword() {
+        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+        String seededHash = "$2a$10$Stxw1MMNrCRIx83v5q1Ll.py1Av6J7byFlEskmGueScqxVyLN/Elm";
+        assertThat(encoder.matches("password", seededHash)).isTrue();
+    }
 
     @Test
     @DisplayName("CLOSED and CANCELLED statuses should be marked as final")
